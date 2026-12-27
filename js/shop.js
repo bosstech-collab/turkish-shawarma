@@ -23,7 +23,7 @@ function add(id, o = {}, qty = 1) {
   const d = find(id); if (d.options) o = { sauce: S.sauces[0], heat: S.heat[0], ...o };
   const same = st.lines.find(l => l.id === id && l.sauce === o.sauce && l.heat === o.heat);
   same ? same.qty += qty : st.lines.push({ id, qty, ...o });
-  sync(); toast(`${d.name} added to your order`);
+  sync(); toast(`${d.name} added to your order`); document.dispatchEvent(new Event("shawarma:add"));
 }
 function text() {
   return [`New order for ${S.name}`, `${st.type}${st.name ? " for " + st.name : ""}`, "",

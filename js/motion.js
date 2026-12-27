@@ -82,7 +82,7 @@ gsap.ticker.add((t, dt) => { if (!spinOn || !got) return; if (drag == null) { ve
 
 /* ---------- signature: one wrap builds itself */
 const build = sequence($("#buildc"), "seq/build", 60, false), pos = { f: 0 }; let begun = false;
-const begin = () => { if (!begun) { begun = true; build.start().then(() => build.draw(pos.f)); } };
+const begin = () => { if (!begun && !document.documentElement.classList.contains("gl")) { begun = true; build.start().then(() => build.draw(pos.f)); } };
 ScrollTrigger.create({ trigger: ".sig", start: "top 250%", once: true, onEnter: begin });
 const li = gsap.utils.toArray("#steps li"), at = [.03, .19, .35, .50, .65];
 const tl = gsap.timeline({ scrollTrigger: { trigger: ".sig", start: "top top", end: "bottom bottom", scrub: .5 }, defaults: { ease: "none" } });
