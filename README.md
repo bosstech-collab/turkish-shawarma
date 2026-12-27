@@ -26,4 +26,8 @@ WhatsApp number daalte hi "Send on WhatsApp" button chalu ho jata hai.
 - `css/styles.css` rang, fonts, layout (brand colours sab se upar)
 - `js/shop.js` menu aur ordering, `js/motion.js` animations (GSAP, ScrollTrigger, Lenis)
 - `film/` front ka scroll wala camera shot (d = desktop, p = phone)
+- `js/live.js` har section ki live animation (bhaap, chingariyan, chalti patti)
 - `seq/` ghoomte spit aur wrap ke 3D frames
+
+## GitHub aur Vercel
+Animation ke frames `frames/*.tgz` mein band hain. Vercel build ke waqt unhein khud kholta hai (`vercel.json`).
