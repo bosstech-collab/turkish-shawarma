@@ -47,8 +47,11 @@ let still = 0, seen = 0; gsap.ticker.add((t, dt) => { if (at0.f !== seen) { seen
 
 /* the first screen is a live looping video; it hands over to the film as soon as the page scrolls */
 const hv = $("#herov"); let hvOk = false;
-hv.muted = true; hv.src = port ? "img/hero-phone.mp4" : "img/hero.mp4"; hv.addEventListener("playing", () => { hvOk = true; hv.classList.add("on"); });
-const live = () => { const on = heroOn && at0.f < 3 && !document.hidden; if (on && hv.paused) hv.play().catch(() => {}); else if (!on && !hv.paused) hv.pause(); };
+hv.muted = true;
+/* loaded as plain data (these .bin files are ordinary MP4s) so download managers do not put their box over the page */
+fetch(port ? "img/hero-loop-phone.bin" : "img/hero-loop.bin").then(r => { if (!r.ok) throw r; return r.arrayBuffer(); }).then(b => { hv.src = URL.createObjectURL(new Blob([b], { type: "video/mp4" })); live(); }).catch(() => {});
+hv.addEventListener("playing", () => { hvOk = true; hv.classList.add("on"); });
+const live = () => { if (!hv.src) return; const on = heroOn && at0.f < 3 && !document.hidden; if (on && hv.paused) hv.play().catch(() => {}); else if (!on && !hv.paused) hv.pause(); };
 live(); document.addEventListener("visibilitychange", live); addEventListener("pointerdown", live, { passive: true }); setInterval(live, 400);
 
 /* embers and steam over the film */
