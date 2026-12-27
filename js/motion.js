@@ -45,6 +45,12 @@ film.start().then(show);
 /* frames blend while moving, and settle on one sharp frame when the scroll rests */
 let still = 0, seen = 0; gsap.ticker.add((t, dt) => { if (at0.f !== seen) { seen = at0.f; still = 0; } else if (still >= 0 && (still += dt) > 90) { still = -1; if (at0.f > .25) film.draw(Math.round(at0.f)); } });
 
+/* the first screen is a live looping video; it hands over to the film as soon as the page scrolls */
+const hv = $("#herov"); let hvOk = false;
+hv.muted = true; hv.src = port ? "img/hero-phone.mp4" : "img/hero.mp4"; hv.addEventListener("playing", () => { hvOk = true; hv.classList.add("on"); });
+const live = () => { const on = heroOn && at0.f < 3 && !document.hidden; if (on && hv.paused) hv.play().catch(() => {}); else if (!on && !hv.paused) hv.pause(); };
+live(); document.addEventListener("visibilitychange", live); addEventListener("pointerdown", live, { passive: true }); setInterval(live, 400);
+
 /* embers and steam over the film */
 const steam = document.createElement("canvas"); steam.width = steam.height = 64; { const p = steam.getContext("2d"), g = p.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,225,200,.10)"); g.addColorStop(1, "rgba(255,225,200,0)"); p.fillStyle = g; p.fillRect(0, 0, 64, 64); }
 const sparks = Array.from({ length: phone ? 34 : 70 }, () => ({ l: Math.random(), x: Math.random(), k: Math.random() })), puffs = Array.from({ length: 16 }, () => ({ l: Math.random(), k: Math.random() }));
@@ -60,9 +66,9 @@ ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top",
 
 /* entrance */
 document.querySelectorAll(".hero h1>span").forEach(e => { e.innerHTML = `<b>${e.innerHTML}</b>`; });
-gsap.timeline({ defaults: { ease: "expo.out" } }).from("#poster img", { scale: 1.12, duration: 1.9 }, 0).from(".hero h1 b", { yPercent: 105, duration: 1.1, stagger: .1 }, .1).from(".pill,.lead,.facts,.hero-copy .acts", { y: 22, opacity: 0, duration: .8, stagger: .08 }, .4);
+gsap.timeline({ defaults: { ease: "expo.out" } }).from("#poster img,#herov", { scale: 1.12, duration: 1.9 }, 0).from(".hero h1 b", { yPercent: 105, duration: 1.1, stagger: .1 }, .1).from(".pill,.lead,.facts,.hero-copy .acts", { y: 22, opacity: 0, duration: .8, stagger: .08 }, .4);
 /* the pointer leans the whole shot a little */
-if (matchMedia("(hover:hover)").matches) { const x = gsap.quickTo("#poster img", "x", { duration: 1, ease: "power3.out" }), y = gsap.quickTo("#poster img", "y", { duration: 1, ease: "power3.out" }); gsap.set("#poster img", { scale: 1.02 }); $(".hero-in").addEventListener("pointermove", e => { x((e.clientX / innerWidth - .5) * -18); y((e.clientY / innerHeight - .5) * -10); }); }
+if (matchMedia("(hover:hover)").matches) { const both = ["#poster img", "#herov"], xs2 = both.map(q => gsap.quickTo(q, "x", { duration: 1, ease: "power3.out" })), ys2 = both.map(q => gsap.quickTo(q, "y", { duration: 1, ease: "power3.out" })), x = v => xs2.forEach(f => f(v)), y = v => ys2.forEach(f => f(v)); gsap.set(both, { scale: 1.02 }); $(".hero-in").addEventListener("pointermove", e => { x((e.clientX / innerWidth - .5) * -18); y((e.clientY / innerHeight - .5) * -10); }); }
 
 /* flight: fries, sauce ring, golden tunnel, three dishes */
 const A = port ? 14 : 20, B = port ? 26 : 37;
