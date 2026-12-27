@@ -248,6 +248,8 @@ input[type=text],textarea{width:100%;font:16px/1.4 var(--tx);color:var(--bread);
   .foot{padding-bottom:70px}
 }
 @media(max-width:380px){.tools .btn.small{display:none}}
+/* short laptop screens */
+@media(min-aspect-ratio:12/10) and (max-height:700px){.hero-in{min-height:480px}.hero-copy{top:55%}.hero h1{font-size:min(10.6vw,21vh);margin:14px 0 12px}.facts{margin:10px 0 16px}.pick h2{font-size:34px;top:78px;padding:9px 16px 7px;background:#080403d9;border-left:5px solid var(--ember)}.trio small{display:none}.trio .add{margin-top:4px;width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .hero,.sig{height:auto}#film,.fire{display:none}.js .pick{display:none}.sig-in,.deal{position:relative;top:0!important}
