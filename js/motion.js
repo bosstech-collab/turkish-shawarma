@@ -13,7 +13,7 @@ function sequence(cv, name, n, loop, every = phone ? 2 : 1, cover) {
   const c = cv.getContext("2d"), im = Array(n), q = every; let last = "";
   const load = i => new Promise(r => { if (im[i]) return r(); const g = new Image(); g.onload = () => { im[i] = g; r(); }; g.onerror = r; g.src = `${name}${String(i).padStart(3, "0")}.webp`; });
   const near = i => { for (let d = 0; d < n; d++) for (const k of [i - d, i + d]) { const j = loop ? (k % n + n) % n : k; if (im[j]) return j; } return -1; };
-  const put = g => { if (!cover) return c.drawImage(g, 0, 0, cv.width, cv.height); const k = Math.max(cv.width / g.naturalWidth, cv.height / g.naturalHeight), w = g.naturalWidth * k, h = g.naturalHeight * k; c.drawImage(g, (cv.width - w) / 2, (cv.height - h) / 2, w, h); };
+  const put = g => { if (!cover) return c.drawImage(g, 0, 0, cv.width, cv.height); const k = Math.max(cv.width / g.naturalWidth, cv.height / g.naturalHeight), w = g.naturalWidth * k, h = g.naturalHeight * k; c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * (typeof cover === "function" ? cover() : .5), w, h); };
   return {
     redraw() { last = ""; },
     async start() { const order = []; for (const s of [8, 4, 2, 1]) if (s >= q) for (let i = 0; i < n; i += s) if (!order.includes(i)) order.push(i); if (!order.includes(n - 1)) order.unshift(n - 1); for (let i = 0; i < order.length; i += 6) await Promise.all(order.slice(i, i + 6).map(load)); },
@@ -29,14 +29,14 @@ function sequence(cv, name, n, loop, every = phone ? 2 : 1, cover) {
 }
 
 /* ---------- hero film: scroll is the playhead */
-const N = port ? 46 : 66, cv = $("#film"), film = sequence(cv, port ? "film/p" : "film/d", N, false, 1, true), at0 = { f: 0 };
+const N = port ? 46 : 66, cv = $("#film"), film = sequence(cv, port ? "film/p" : "film/d", N, false, 1, () => port ? .5 : .5 + .5 * Math.max(0, Math.min(1, (at0.f - 40) / 22))), at0 = { f: 0 };
 const fc = $("#fire"), fx = fc.getContext("2d"); let W, H, heroOn = true;
 const asp = port ? 540 / 960 : 1120 / 630, foot = port ? .605 : .785, xs = port ? [.2, .5, .8] : [.174, .5, .826];
 const size = () => {
   const r = cv.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, port ? 1.6 : 1.25); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); W = fc.width = Math.round(r.width / 2); H = fc.height = Math.round(r.height / 2);
   /* keep the dish names under the dishes, whatever the screen shape */
   const vw = Math.max(r.width, r.height * asp), vh = vw / asp;
-  [...$("#trio").children].forEach((e, i) => { const half = e.offsetWidth / 2 + 8; e.style.left = Math.max(half, Math.min(r.width - half, (r.width - vw) / 2 + xs[i] * vw)) + "px"; e.style.top = Math.min((r.height - vh) / 2 + (port ? r.height * .09 : 0) + foot * vh, r.height - e.offsetHeight - 14) + "px"; });
+  [...$("#trio").children].forEach((e, i) => { const half = e.offsetWidth / 2 + 8; e.style.left = Math.max(half, Math.min(r.width - half, (r.width - vw) / 2 + xs[i] * vw)) + "px"; e.style.top = Math.min((port ? (r.height - vh) / 2 + r.height * .09 : r.height - vh) + foot * vh, r.height - e.offsetHeight - 14) + "px"; });
   film.redraw(); film.draw(at0.f);
 };
 size(); addEventListener("resize", size); document.fonts?.ready.then(size);
