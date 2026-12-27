@@ -26,6 +26,8 @@ WhatsApp number daalte hi "Send on WhatsApp" button chalu ho jata hai.
 - `css/styles.css` rang, fonts, layout (brand colours sab se upar)
 - `js/shop.js` menu aur ordering, `js/motion.js` animations (GSAP, ScrollTrigger, Lenis)
 - `film/` front ka scroll wala camera shot (d = desktop, p = phone)
+- `js/live3d.js` zinda 3D shawarma (Three.js), `js/cursor.js` sauce wala cursor. Shawarma jahan rukna chahiye wahan `data-spot` lagta hai
+- `img/shawarma.bin` 3D model
 - `js/live.js` har section ki live animation (bhaap, chingariyan, chalti patti)
 - `seq/` ghoomte spit aur wrap ke 3D frames
 
