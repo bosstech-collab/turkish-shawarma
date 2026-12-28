@@ -20,7 +20,7 @@ const total = () => st.lines.some(l => find(l.id).price == null) ? null : st.lin
 const opts = l => [l.sauce && (l.sauce === "No sauce" ? l.sauce : l.sauce + " sauce"), l.heat].filter(Boolean).join(", ");
 
 function add(id, o = {}, qty = 1) {
-  const d = find(id); if (d.options) o = { sauce: S.sauces[0], heat: S.heat[0], ...o };
+  const d = find(id); if (d.options) o = { sauce: window.sauceNow || S.sauces[0], heat: S.heat[0], ...o };
   const same = st.lines.find(l => l.id === id && l.sauce === o.sauce && l.heat === o.heat);
   same ? same.qty += qty : st.lines.push({ id, qty, ...o });
   sync(); toast(`${d.name} added to your order`); document.dispatchEvent(new Event("shawarma:add"));
@@ -61,7 +61,7 @@ let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classLis
 const open = d => { if (!d.open) { d.showModal(); window.lenis?.stop(); document.documentElement.style.overflow = "hidden"; } };
 $$("dialog").forEach(d => { d.addEventListener("close", () => { window.lenis?.start(); document.documentElement.style.overflow = ""; }); d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); d.setAttribute("data-lenis-prevent", ""); });
 function item(id) {
-  const d = find(id), group = (n, t, a) => `<fieldset class="field"><legend>${t}</legend><div class="chips">${a.map((o, i) => `<label><input type="radio" name="${n}" value="${esc(o)}" ${i ? "" : "checked"}><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
+  const d = find(id), group = (n, t, a) => `<fieldset class="field"><legend>${t}</legend><div class="chips">${a.map((o, i) => `<label><input type="radio" name="${n}" value="${esc(o)}" ${o === (n === "sauce" && window.sauceNow || a[0]) ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
   $("#itembody").innerHTML = `<button class="ic" data-close aria-label="Close">${icon("x")}</button><form class="it" data-id="${esc(id)}"><img src="img/${esc(d.img)}" alt="${esc(d.name)}" width="900" height="900"><div class="it-t"><h2 id="itemh">${esc(d.name)}</h2><p>${esc(d.desc)}</p><p class="price">${price(d.price)}</p>${d.options ? group("sauce", "Sauce", S.sauces) + group("heat", "Heat", S.heat) : ""}<button class="btn">Add to order</button></div></form>`;
   open($("#item"));
 }

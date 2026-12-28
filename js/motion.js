@@ -1,7 +1,7 @@
 /* Spinning spit, fire, wrap assembly and scroll choreography */
 (() => {
 const $ = q => document.querySelector(q), calm = matchMedia("(prefers-reduced-motion:reduce)").matches, phone = innerWidth < 761, port = matchMedia("(max-aspect-ratio:12/10)").matches;
-const bar = $("#bar"); const onBar = () => bar.classList.toggle("solid", scrollY > $(".hero").offsetHeight - 90); addEventListener("scroll", onBar, { passive: true }); onBar();
+const bar = $("#bar"); const onBar = () => { bar.classList.toggle("solid", scrollY > $(".hero").offsetHeight - 90); bar.classList.toggle("onhero", scrollY < innerHeight * .28); }; addEventListener("scroll", onBar, { passive: true }); onBar();
 /* highlight the current nav link */
 const io = new IntersectionObserver(es => es.forEach(e => { const a = $(`.links a[href="#${e.target.id}"]`); if (a) a.classList.toggle("on", e.isIntersecting); }), { rootMargin: "-45% 0px -50%" }); document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
 if (calm || !window.gsap || !window.ScrollTrigger) { if (!calm) document.documentElement.classList.remove("js"); return; }
@@ -50,14 +50,16 @@ function filmstrip(cv, name, n, v) {
     },
     draw(f) {
       want = Math.max(0, Math.min(n - 1, Math.round(f))); pump(); const k = near(); if (k < 0) return false; if (k === last) return true; last = k;
-      const g = bm.get(k), gw = g.width, gh = g.height, s = Math.max(cv.width / gw, cv.height / gh), w = gw * s, h = gh * s, p = f / n, foc = port ? .5 : .5 + .5 * Math.max(0, Math.min(1, (p - .6) / .34));
-      c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * foc, w, h); return true;
+      const g = bm.get(k), gw = g.width, gh = g.height, s = Math.max(cv.width / gw, cv.height / gh), w = gw * s, h = gh * s, p = f / n, foc = port ? .5 : .5 + .5 * Math.max(0, Math.min(1, (p - .456) / .456));
+      /* on phones the pictures sit under the header, except inside the sauce, which fills the screen */
+      const sm = (a, b) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); }, dy = port ? .09 * cv.height * sm(.36, .5) : 0;
+      if (dy) { c.fillStyle = "#080403"; c.fillRect(0, 0, cv.width, dy + 1); } c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * foc + dy, w, h); return true;
     }
   };
 }
 
 /* ---------- hero film: scroll is the playhead */
-const N = port ? 46 : 66, cv = $("#film"), film = filmstrip(cv, port ? "film/p" : "film/d", N, 3), at0 = { f: 0 };
+const N = port ? 47 : 68, cv = $("#film"), film = filmstrip(cv, port ? "film/h" : "film/g", N, 6), at0 = { f: 0 };
 const fc = $("#fire"), fx = fc.getContext("2d"); let W, H, heroOn = true;
 const asp = port ? 540 / 960 : 1120 / 630, foot = port ? .605 : .785, xs = port ? [.2, .5, .8] : [.174, .5, .826];
 const size = () => {
@@ -68,51 +70,34 @@ const size = () => {
   film.redraw(); film.draw(at0.f);
 };
 size(); addEventListener("resize", size); document.fonts?.ready.then(size);
-let intro; const shots = $("#shots"); let onFilm = false;
-const show = () => {
-  const want = at0.f > .3 && film.draw(at0.f);
-  if (want !== onFilm && want != null) { onFilm = want; cv.style.opacity = want ? 1 : 0; shots.classList.remove("rack"); void shots.offsetWidth; shots.classList.add("rack"); }
-};
+let intro, onFilm = false;
+const show = () => { const want = at0.f > .01 && film.draw(at0.f); if (want !== onFilm && want != null) { onFilm = want; cv.style.opacity = want ? 1 : 0; } };
 /* loader: fills with the first frames of the film, never holds the page for long */
 const load = $("#load"), t0 = performance.now(); let entered = false;
 const enter = () => { if (entered) return; entered = true; load.style.setProperty("--p", 100); gsap.timeline({ delay: Math.max(.15, .9 - (performance.now() - t0) / 1000) }).to("#load div,#load p", { y: -26, opacity: 0, duration: .35, ease: "power2.in", stagger: .04 }).add(() => intro.play(), "-=.05").to(load, { clipPath: "inset(0% 0% 100% 0%)", duration: .8, ease: "expo.inOut", onComplete: () => load.remove() }, "<"); };
 film.start(p => load.style.setProperty("--p", p * 100), enter).then(show); setTimeout(enter, 3200);
 film.on(() => { if (heroOn) show(); });
 
-/* the first screen is a live looping video; it hands over to the film as soon as the page scrolls */
-const hv = $("#herov"); let hvOk = false;
-hv.muted = true;
-/* loaded as plain data (these .bin files are ordinary MP4s) so download managers do not put their box over the page */
-fetch(port ? "img/hero-loop-phone.bin" : "img/hero-loop.bin").then(r => { if (!r.ok) throw r; return r.arrayBuffer(); }).then(b => { hv.src = URL.createObjectURL(new Blob([b], { type: "video/mp4" })); live(); }).catch(() => {});
-hv.addEventListener("playing", () => { hvOk = true; hv.classList.add("on"); });
-const live = () => { if (!hv.src) return; const on = heroOn && at0.f < 6 && !document.hidden; if (on && hv.paused) hv.play().catch(() => {}); else if (!on && !hv.paused) hv.pause(); };
-live(); document.addEventListener("visibilitychange", live); addEventListener("pointerdown", live, { passive: true }); setInterval(live, 400);
-
-/* embers and steam over the film */
-const steam = document.createElement("canvas"); steam.width = steam.height = 64; { const p = steam.getContext("2d"), g = p.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, "rgba(255,225,200,.05)"); g.addColorStop(1, "rgba(255,225,200,0)"); p.fillStyle = g; p.fillRect(0, 0, 64, 64); }
-const sparks = Array.from({ length: phone ? 22 : 40 }, () => ({ l: Math.random(), x: Math.random(), k: Math.random() })), puffs = Array.from({ length: 8 }, () => ({ l: Math.random(), k: Math.random() }));
-let pt = 0;
+/* embers over the film */
+const sparks = Array.from({ length: phone ? 22 : 40 }, () => ({ l: Math.random(), x: Math.random(), k: Math.random() }));
+let pt = 0, clean = true;
 gsap.ticker.add((t, dt) => {
-  if (!heroOn || (pt += Math.min(dt, 50) / 1000) < .03) return; const s = pt; pt = 0; fx.clearRect(0, 0, W, H);
-  const st = Math.max(0, 1 - at0.f / 12);
-  if (st) for (const p of puffs) { p.l += s * (.10 + p.k * .08); if (p.l > 1) { p.l = 0; p.k = Math.random(); } const cx = W * (port ? .5 : .70), x = cx + (p.k - .5) * W * .08 + Math.sin(t * .8 + p.k * 30 + p.l * 4) * W * .02 * (1 + p.l * 2), y = H * ((port ? .42 : .20) - p.l * (port ? .12 : .22)), r = H * (.05 + p.l * .10); fx.globalAlpha = st * Math.sin(Math.PI * p.l); fx.drawImage(steam, x - r, y - r * 1.5, r * 2, r * 3); }
-  fx.fillStyle = "#ff9a3d"; for (const p of sparks) { p.l += s * (.09 + p.k * .17); if (p.l > 1) { p.l = 0; p.x = Math.random(); } const x = W * (port ? p.x : .3 + p.x * .72) + Math.sin(t * (1 + p.k) + p.k * 40) * 18, y = H * (1.02 - p.l * 1.05), r = .7 + p.k * 1.5; fx.globalAlpha = (1 - p.l) * (.55 + .45 * Math.sin(t * 9 + p.k * 50)); fx.fillRect(x, y, r, r * 1.6); }
+  if (!heroOn || (pt += Math.min(dt, 50) / 1000) < .03) return; const s = pt; pt = 0; if (!onFilm) { if (!clean) { fx.clearRect(0, 0, W, H); clean = true; } return; } clean = false; fx.clearRect(0, 0, W, H);
+  fx.fillStyle = "#ff9a3d"; for (const p of sparks) { p.l += s * (.09 + p.k * .17); if (p.l > 1) { p.l = 0; p.x = Math.random(); } const x = W * p.x + Math.sin(t * (1 + p.k) + p.k * 40) * 18, y = H * (1.02 - p.l * 1.05), r = .7 + p.k * 1.5; fx.globalAlpha = (1 - p.l) * (.55 + .45 * Math.sin(t * 9 + p.k * 50)); fx.fillRect(x, y, r, r * 1.6); }
   fx.globalAlpha = 1;
 });
 ScrollTrigger.create({ trigger: ".hero", start: "top bottom", end: "bottom top", onToggle: s => heroOn = s.isActive });
 
-/* entrance, played when the loader lifts */
+/* entrance, played when the loader lifts: the word lands, the wrap drops in, sauce whips round it */
+document.querySelectorAll("#word span").forEach(e => { e.innerHTML = [...e.textContent].map(l => `<b>${l}</b>`).join(""); e.setAttribute("aria-hidden", "true"); }); $("#word").setAttribute("aria-label", "Turkish Shawarma");
+intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } }).from("#word b", { yPercent: 115, duration: 1, stagger: .035 }, 0).from("#herospot", { y: () => -innerHeight * .9, duration: 1.15, ease: "power3.out" }, .1)
+  .from(".rg", { clipPath: "inset(0% 100% 0% 0%)", duration: 1.15, ease: "power2.inOut", clearProps: "clipPath" }, .35).from("#far img,#near img", { scale: 0, duration: .8, stagger: .04 }, .6).from(".say,.dipper", { y: 30, opacity: 0, duration: .8, stagger: .1 }, .8);
 
-document.querySelectorAll(".hero h1>span").forEach(e => { e.innerHTML = `<b>${e.innerHTML}</b>`; });
-intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } }).from("#poster img,#herov", { scale: 1.12, duration: 1.9 }, 0).from(".hero h1 b", { yPercent: 105, duration: 1.1, stagger: .1 }, .1).from(".pill,.lead,.facts,.hero-copy .acts", { y: 22, opacity: 0, duration: .8, stagger: .08 }, .4);
-/* the pointer leans the whole shot a little */
-if (matchMedia("(hover:hover)").matches) { const both = ["#poster img", "#herov"], xs2 = both.map(q => gsap.quickTo(q, "x", { duration: 1, ease: "power3.out" })), ys2 = both.map(q => gsap.quickTo(q, "y", { duration: 1, ease: "power3.out" })), x = v => xs2.forEach(f => f(v)), y = v => ys2.forEach(f => f(v)); gsap.set(both, { scale: 1.02 }); $(".hero-in").addEventListener("pointermove", e => { x((e.clientX / innerWidth - .5) * -18); y((e.clientY / innerHeight - .5) * -10); }); }
-
-/* flight: fries, sauce ring, golden tunnel, three dishes */
-const A = port ? 14 : 20, B = port ? 26 : 37;
+/* flight: the camera dives through the sauce ring, down the golden tunnel, out to three dishes */
 const ft = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom bottom", scrub: .5 }, defaults: { ease: "none" } });
-ft.to(at0, { f: N - 1, duration: .80, onUpdate: show }, 0).to("#copy", { autoAlpha: 0, x: -60, duration: .07 }, .03).to(".shade", { opacity: .35, duration: .1 }, .05);
-[[".c1", .16, .36, -40], [".c2", .30, .50, 40], [".c3", .44, .60, -40]].forEach(([e, i, o, x]) => ft.fromTo(e, { autoAlpha: 0, x }, { autoAlpha: 1, x: 0, duration: .03, ease: "power2.out" }, i).to(e, { autoAlpha: 0, duration: .03 }, o));
+ft.to("#herocopy", { autoAlpha: 0, y: 40, duration: .04 }, 0).to("#word", { scale: 1.35, duration: .15, ease: "power1.in" }, 0).to("#orbit,#orbitf", { scale: 2.7, rotate: -14, duration: .15, ease: "power2.in" }, 0).to("#herospot", { scale: 2.1, duration: .15, ease: "power2.in" }, 0).to("#far", { scale: 1.7, duration: .15, ease: "power2.in" }, 0).to("#near", { scale: 3, duration: .15, ease: "power2.in" }, 0)
+  .fromTo(cv, { "--r": 78 }, { "--r": -8, duration: .115 }, .03).to(at0, { f: N - 1, duration: .77, onUpdate: show }, .03);
+[[".c1", .15, .23, -40], [".c2", .22, .30, 40], [".c3", .29, .37, -40]].forEach(([e, i, o, x]) => ft.fromTo(e, { autoAlpha: 0, x }, { autoAlpha: 1, x: 0, duration: .03, ease: "power2.out" }, i).to(e, { autoAlpha: 0, duration: .03 }, o));
 ft.fromTo("#pick", { autoAlpha: 0 }, { autoAlpha: 1, duration: .03 }, .77).from(".pick h2", { yPercent: 40, duration: .05, ease: "power2.out" }, .77).from("#trio>div", { y: 36, opacity: 0, stagger: .015, duration: .05, ease: "power2.out" }, .79).to({}, { duration: .1 }, .90);
 
 gsap.to("#prog", { scaleX: 1, ease: "none", scrollTrigger: { start: 0, end: "max", scrub: .3 } });
@@ -133,7 +118,7 @@ const li = gsap.utils.toArray("#steps li"), at = [.03, .19, .35, .50, .65];
 const tl = gsap.timeline({ scrollTrigger: { trigger: ".sig", start: "top top", end: "bottom bottom", scrub: .5 }, defaults: { ease: "none" } });
 tl.fromTo(".glow", { scale: .8, opacity: .55 }, { scale: 1.15, opacity: 1, duration: .84 }, 0);
 li.forEach((e, i) => { const s = i % 2 ? 1 : -1; tl.fromTo(e, { autoAlpha: 0, x: port ? 0 : 60 * s, y: port ? 30 : 0 }, { autoAlpha: 1, x: 0, y: 0, duration: .035, ease: "power2.out" }, at[i]).to(e, { autoAlpha: 0, duration: .025 }, at[i] + .125); });
-if (!port) tl.to(".buildbox", { x: '19vw', duration: .1, ease: "power2.inOut" }, .77).to(".glow", { x: '19vw', duration: .1 }, .77);
+if (!port) tl.to(".buildbox", { x: () => innerWidth * .19, duration: .1, ease: "power2.inOut" }, .77).to(".glow", { x: () => innerWidth * .19, duration: .1 }, .77);
 if (port) tl.to(".buildbox", { scale: innerHeight < 780 ? .72 : .84, yPercent: innerHeight < 780 ? -14 : -9, duration: .08, ease: "power2.inOut" }, .77);
 tl.fromTo("#sigend", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: .05, ease: "power2.out" }, .84).to({}, { duration: .11 }, .89);
 

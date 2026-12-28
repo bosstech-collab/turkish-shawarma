@@ -5,17 +5,6 @@ const calm = matchMedia("(prefers-reduced-motion:reduce)").matches; if (calm || 
 const $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)], phone = innerWidth < 761, mouse = matchMedia("(hover:hover)").matches;
 document.documentElement.classList.add("live");
 
-/* 1. embers drifting over the whole page */
-const sky = document.createElement("canvas"); sky.className = "sky"; sky.setAttribute("aria-hidden", "true"); document.body.append(sky);
-const sx = sky.getContext("2d"); let W, H; const fit = () => { W = sky.width = Math.round(innerWidth / 2); H = sky.height = Math.round(innerHeight / 2); }; fit(); addEventListener("resize", fit);
-const em = Array.from({ length: phone ? 10 : 20 }, () => ({ x: Math.random(), y: Math.random(), k: Math.random() }));
-let lag = 0, past = false; ScrollTrigger.create({ trigger: "#menu", start: "top 80%", onToggle: s => { past = s.isActive || s.progress === 1; }, end: "max" });
-gsap.ticker.add((t, dt) => {
-  lag += dt; if (lag < 40) return; const d = Math.min(lag, 60) / 1000, v = window.lenis ? window.lenis.velocity : 0; lag = 0;
-  sky.style.opacity = past ? 1 : 0; if (!past) return; sx.clearRect(0, 0, W, H); sx.fillStyle = "#ff9a3d";
-  for (const p of em) { p.y -= d * (.05 + p.k * .09) + v * .0004 * (.4 + p.k); if (p.y < -.03) { p.y = 1.03; p.x = Math.random(); } if (p.y > 1.04) p.y = -.02; const r = .8 + p.k * 1.6; sx.globalAlpha = .25 + .45 * Math.abs(Math.sin(t * (1 + p.k * 2) + p.k * 40)); sx.fillRect(W * p.x + Math.sin(t * .7 + p.k * 30) * 14, H * p.y, r, r * 1.5); }
-});
-
 /* 2. headings rise out of a mask, word by word */
 $$("main section:not(.hero):not(.sig) h2").forEach(h => {
   const words = h.textContent.trim().split(/\s+/); h.setAttribute("aria-label", words.join(" "));

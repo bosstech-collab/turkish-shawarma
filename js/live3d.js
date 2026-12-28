@@ -21,7 +21,7 @@ function reel(name, n, w, h, loop) {
     async load() {
       const order = []; for (const s of [6, 3, 1]) for (let i = 0; i < n; i += s) if (!order.includes(i)) order.push(i); let at = 0;
       const one = async () => { while (at < order.length) { const i = order[at++]; try { const r = await fetch(`seq/${name}${String(i).padStart(3, "0")}.webp?v=${V}`); if (r.ok) { blob[i] = await r.blob(); low[i] = await createImageBitmap(blob[i], { resizeWidth: sw, resizeHeight: sh, resizeQuality: "high" }); } } catch {} left--; } };
-      await Promise.all([one(), one(), one(), one()]);
+      await Promise.all([one(), one()]);
     },
     get(i, big, dir) {
       if (big) {
@@ -47,16 +47,16 @@ function start() {
   $("#faqlist")?.addEventListener("click", e => { if (e.target.closest("summary") && cur?.id === "faq") rebuild(); });
   addEventListener("click", e => { if (cur?.id !== "sig" && !e.target.closest("a,button,input,textarea,label,dialog,summary") && Math.hypot(e.clientX - now.x, e.clientY - now.y) < now.s * 1.9) rebuild(); });
   const off = { x: 0, y: 0, s: 0 }, vel = { x: 0, y: 0, s: 0 }; let aside = 0, dodge = 0, look = 0, tick = 0;
-  const hero = $(".hero"), sigs = $(".sig"), buttons = ".add,.deal .btn,.arrows button,.about .btn";
+  const hero = $(".hero"), heroIn = $(".hero-in"), hspot = spots.find(s => s.id === "hero"), sigs = $(".sig"), buttons = ".add,.deal .btn,.arrows button,.about .btn";
   const rectOf = s => { if (s === dock) { const h = phone ? 96 : 150, bar = phone && !$("#mobar").hidden ? 66 : 0; return { x: W - h * .36 - (phone ? 6 : 16) - aside, y: Hh - h * .56 - 12 - bar, s: h / 4.3 }; } const r = s.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * (s.id === "sig" && !phone ? .535 : .5), s: Math.min(r.height, r.width * 1.9) / (s.id === "sig" ? (phone ? 5 : 6) : 4.5) }; };
-  const choose = () => { const sr = sigs.getBoundingClientRect(); if (hero.getBoundingClientRect().bottom > Hh * .35) return null; if (sr.bottom > Hh * .45) return spots.find(s => s.id === "sig"); let best = dock, bd = .46; for (const s of spots) { if (s.id === "sig" || !s.el.offsetParent) continue; const r = rectOf(s), d = Math.abs(r.y - Hh * .5) / Hh - (s === cur ? .07 : 0); if (d < bd) { bd = d; best = s; } } return best; };
+  const choose = () => { const sr = sigs.getBoundingClientRect(); if (scrollY < Hh * .62) return hspot; if (hero.getBoundingClientRect().bottom > Hh * .35) return null; if (sr.bottom > Hh * .45) return spots.find(s => s.id === "sig"); let best = dock, bd = .46; for (const s of spots) { if (s.id === "sig" || s.id === "hero" || !s.el.offsetParent) continue; const r = rectOf(s), d = Math.abs(r.y - Hh * .5) / Hh - (s === cur ? .07 : 0); if (d < bd) { bd = d; best = s; } } return best; };
 
   let last = performance.now(), next = null, drawn = "";
   function frame(ts) {
     requestAnimationFrame(frame); if (document.hidden) { last = ts; return; }
     const dt = Math.min((ts - last) / 1000, .06), t = ts / 1000; last = ts;
     if (tick++ % 4 === 0) next = choose(); if (!next) { if (cur) cv.style.opacity = 0; cur = null; return; }
-    if (next !== cur) { const first = !cur; cur = next; if (first) { off.x = off.y = off.s = vel.x = vel.y = vel.s = 0; } else { const g = rectOf(cur); off.x = now.x - g.x; off.y = now.y - g.y; off.s = now.s - g.s; spin += 60; } if (cur !== dock && cur.id !== "sig") rebuild(.45); cv.style.opacity = 1; }
+    if (next !== cur) { const first = !cur; cur = next; (cur === hspot ? heroIn : document.body).append(cv); if (first) { off.x = off.y = off.s = vel.x = vel.y = vel.s = 0; } else { const g = rectOf(cur); off.x = now.x - g.x; off.y = now.y - g.y; off.s = now.s - g.s; spin += 60; } if (cur !== dock && cur.id !== "sig" && cur.id !== "hero") rebuild(.45); cv.style.opacity = 1; }
     /* the small one steps aside when a button is underneath it */
     if (cur === dock) { if ((look += dt) > .25) { look = 0; const h = phone ? 96 : 150, l = W - h * .8 - 16, tp = Hh - h * 1.2; dodge = [...document.querySelectorAll(buttons)].some(b => { const r = b.getBoundingClientRect(); return r.right > l && r.left < W && r.bottom > tp && r.top < Hh; }) ? (phone ? W * .5 - 44 : 130) : 0; } aside += (dodge - aside) * Math.min(1, dt * 6); } const to = rectOf(cur);
     /* a critically damped spring closes the gap, so a new destination never makes it jump or restart */
@@ -79,7 +79,7 @@ function start() {
     const F = whole ? turn : make, box = whole ? CROP : FULL, idx = whole ? Math.floor(a) % TURNS : Math.round(seen * (BUILDS - 1));
     /* size: the finished wrap fills its place, the open one steps back so everything fits */
     const open = ease(clamp((1 - seen) * 1.6)), P = now.s * mix(10.6, cur.id === "sig" ? 7 : 6.2, open), cy = mix(.65, .45, open), w = box[2] * P * .8, h = box[3] * P;
-    const pic = F.get(idx, h * dpr > F.sh * 1.15, spin + 15); if (!pic) return;
+    const pic = F.get(idx, h * dpr > F.sh * 1.15, spin + 15); if (!pic) return; if (cur === hspot && !root.classList.contains("wrapon")) root.classList.add("wrapon");
     const key = (whole ? "t" : "b") + idx + pic.width + (whole ? turn : make).w;
     if (key !== drawn) { drawn = key; if (cv.width !== pic.width || cv.height !== pic.height) { cv.width = pic.width; cv.height = pic.height; } else c.clearRect(0, 0, cv.width, cv.height); c.drawImage(pic, 0, 0); }
     if (cv._f !== F) { cv._f = F; cv.style.width = F.w + "px"; cv.style.height = F.h + "px"; }
@@ -90,6 +90,6 @@ function start() {
   }
   requestAnimationFrame(frame);
 }
-const go = () => { start(); turn.load(); make.load(); };
-document.readyState === "complete" ? setTimeout(go, 300) : addEventListener("load", () => setTimeout(go, 300));
+const go = () => { start(); turn.load().then(() => make.load()); };
+document.readyState === "complete" ? go() : addEventListener("load", go);
 })();
