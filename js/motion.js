@@ -11,7 +11,7 @@ if (window.Lenis) { const l = window.lenis = new Lenis({ lerp: .1, wheelMultipli
 /* ---------- image sequences: coarse frames first, then the gaps */
 function sequence(cv, name, n, loop, every = phone ? 2 : 1, cover) {
   const c = cv.getContext("2d"), im = Array(n), q = every; let last = "";
-  const load = i => new Promise(r => { if (im[i]) return r(); const g = new Image(); g.onload = () => { im[i] = g; r(); }; g.onerror = r; g.src = `${name}${String(i).padStart(3, "0")}.webp`; });
+  const load = i => new Promise(r => { if (im[i]) return r(); const g = new Image(); g.onload = () => { im[i] = g; r(); }; g.onerror = r; g.src = `${name}${String(i).padStart(3, "0")}.webp?v=3`; });
   const near = i => { for (let d = 0; d < n; d++) for (const k of [i - d, i + d]) { const j = loop ? (k % n + n) % n : k; if (im[j]) return j; } return -1; };
   const put = g => { if (!cover) return c.drawImage(g, 0, 0, cv.width, cv.height); const k = Math.max(cv.width / g.naturalWidth, cv.height / g.naturalHeight), w = g.naturalWidth * k, h = g.naturalHeight * k; c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * (typeof cover === "function" ? cover() : .5), w, h); };
   return {
