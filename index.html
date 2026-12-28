@@ -24,7 +24,10 @@
   <symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
+<div id="load" aria-hidden="true"><div><svg class="lm"><use href="#mark"/></svg><svg class="lf"><use href="#mark"/></svg></div><p>Turkish Shawarma</p></div>
+
 <header class="bar" id="bar">
+  <i class="prog" id="prog" aria-hidden="true"></i>
   <a class="logo" href="#home" aria-label="Turkish Shawarma, home"><svg><use href="#mark"/></svg><span>Turkish<br>Shawarma</span></a>
   <nav class="links" aria-label="Main">
     <a href="#menu">Menu</a><a href="#deals">Deals</a><a href="#gallery">Gallery</a><a href="#story">Our story</a><a href="#location">Location</a>
@@ -47,9 +50,11 @@
 <!-- 1. HERO: one camera move, driven by scroll -->
 <section class="hero" id="home">
   <div class="hero-in">
+    <div class="shots" id="shots">
     <picture id="poster"><source media="(max-aspect-ratio:12/10)" srcset="img/hero-phone.webp" width="1080" height="1920"><img src="img/hero.webp" width="1920" height="1080" alt="A shawarma wrap packed with carved meat, tomato and pickle, with fries and golden sauce flying around it" fetchpriority="high"></picture>
     <video id="herov" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" disablepictureinpicture></video>
     <canvas id="film" aria-hidden="true"></canvas>
+    </div>
     <canvas class="fire" id="fire" aria-hidden="true"></canvas>
     <div class="shade" aria-hidden="true"></div>
     <div class="hero-copy" id="copy">
@@ -66,9 +71,10 @@
 
 <!-- 4. SIGNATURE -->
 <section class="sig" id="signature" aria-label="Signature Turkish shawarma">
+  <svg class="drip gold" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg>
   <div class="sig-in">
     <div class="glow" aria-hidden="true"></div>
-    <div class="buildbox" data-spot="sig"><img id="buildimg" src="seq/build059.webp" width="800" height="1000" loading="lazy" alt="A finished shawarma wrap in branded black paper, packed with carved meat, leaves, tomato and onion"><canvas id="buildc" width="800" height="1000" aria-hidden="true"></canvas></div>
+    <div class="buildbox" data-spot="sig"><img id="buildimg" src="img/signature.webp" width="800" height="1000" loading="lazy" alt="A finished shawarma wrap in branded black paper, packed with carved meat, leaves, tomato and onion"></div>
     <ol class="steps" id="steps">
       <li><b>Carved meat</b><span>Thin slices, browned at the edge.</span></li>
       <li><b>Crisp leaves</b><span>Lettuce and red cabbage for bite.</span></li>
@@ -143,6 +149,7 @@
   </div>
 </section>
 
+<div class="dripbox"><svg class="drip rust" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg></div>
 <!-- 9. LOCATION -->
 <section class="loc wrap" id="location">
   <div class="map" aria-hidden="true"><svg viewBox="0 0 640 520" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#3a2214" stroke-width="9"><path d="M-20 130 220 90 400 150 670 70M-20 330 180 300 330 350 670 270M-20 470 300 440 670 490M120-20 160 540M300-20 270 200 340 540M480-20 520 540"/></g><g fill="none" stroke="#5c3216" stroke-width="20"><path d="M-20 230 260 215 420 250 670 180M400-20 420 250 380 540"/></g><g fill="none" stroke="#24150d" stroke-width="4"><path d="M40-20 60 540M210-20 215 540M590-20 600 540M-20 40 670 10M-20 400 670 380"/></g></svg><div class="spot mapspot" data-spot="map" aria-hidden="true"></div><span class="pin"><svg><use href="#mark"/></svg></span></div>
@@ -150,7 +157,7 @@
     <h2>Find the fire</h2>
     <p class="addr" id="addr"></p>
     <h3>Opening hours</h3>
-    <dl class="hours" id="hours"></dl>
+    <div class="panel"><dl class="hours" id="hours"></dl></div>
   </div>
 </section>
 
@@ -183,6 +190,7 @@
   </div>
 </section>
 
+<div class="dripbox"><svg class="drip ember" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg></div>
 <!-- 13. FAQ -->
 <section class="faq wrap" id="faq">
   <div><h2>Before you ask</h2><div class="spot " data-spot="faq" aria-hidden="true"></div></div>
@@ -220,6 +228,6 @@
 <script src="js/motion.js"></script>
 <script src="js/live.js"></script>
 <script src="js/cursor.js"></script>
-<script type="module" src="js/live3d.js"></script>
+<script src="js/live3d.js" defer></script>
 </body>
 </html>
