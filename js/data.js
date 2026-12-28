@@ -5,7 +5,7 @@
    ============================================================ */
 window.SHOP = {
   name: "Turkish Shawarma",
-  currency: "",              // for example "€", "Rs " or "$"
+  currency: "Rs ",              // for example "€", "Rs " or "$"
 
   // CONTACT -------------------------------------------------
   phone: null,               // "+00 000 0000000"
@@ -16,7 +16,7 @@ window.SHOP = {
   tiktok: null,
 
   // LOCATION ------------------------------------------------
-  address: null,             // "Street, area, city"
+  address: "Ramtlia Chowk, near Crust Pizza",   // "Street, area, city"
   mapLink: null,             // Google Maps share link
   hours: {                   // "11:00 to 23:00" or "Closed"
     Monday: null, Tuesday: null, Wednesday: null, Thursday: null,
@@ -27,7 +27,7 @@ window.SHOP = {
   orderTypes: ["Pickup", "Dine in"],   // add "Delivery" only if you deliver
 
   // Your own history: how it started, who cooks, what makes you proud.
-  story: null,
+  story: "You will find us at Ramtlia Chowk, near Crust Pizza. Our kitchen is built around one thing: meat turning beside the flame. We shave it where it has browned, lay it on warm bread with salad and pickle, and pour the sauce last. Watch the spit while you wait, choose your sauce and heat, and eat it while it is hot.",
 
   // MENU (sample dishes until the real menu arrives) ---------
   // price: a number such as 4.5, or null
@@ -71,6 +71,10 @@ window.SHOP = {
     { q: "How do I order?", a: "Add dishes to your order, choose pickup or dine in, then send it to us in one message. You will see the full list before anything is sent." },
     { q: "Can I choose my sauce and heat?", a: "Yes. Tap the photo of any wrap, plate or box and pick the sauce and the heat before you add it." },
     { q: "Do you have something without meat?", a: "The falafel wrap, falafel, hummus, fries and shepherd salad are all made without meat." },
+    { q: "Where are you?", a: "At Ramtlia Chowk, near Crust Pizza." },
+    { q: "What comes inside the signature wrap?", a: "Carved chicken, crisp leaves, tomato, pickle, onion, parsley and garlic sauce, rolled in warm flatbread. Leave a note with your order if you want something taken out." },
+    { q: "Which sauce should I pick?", a: "Garlic is cool and creamy, chilli brings the heat, and tahini is nutty and mild. If you cannot decide, order the three sauces and try them all." },
+    { q: "What should I order for a group?", a: "Look at The table in our combos: two boxes, fries, falafel and three sauces to share." },
     { q: "Is the meat halal?", a: null },
     { q: "Do you deliver?", a: null },
     { q: "I have a food allergy. What should I do?", a: "Wheat, sesame, milk and nuts are used in several dishes. Write your allergy in the order notes and check with our staff before you eat." },

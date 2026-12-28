@@ -3,7 +3,7 @@
 const S = window.SHOP, $ = q => document.querySelector(q), $$ = q => [...document.querySelectorAll(q)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const tbd = t => `<span class="tbd">${t}</span>`;
-const money = n => S.currency + Number(n).toFixed(2);
+const money = n => S.currency + Number(n).toLocaleString("en-PK", { maximumFractionDigits: 2 });
 const price = p => p == null ? tbd("Price to be added") : `<span>${esc(money(p))}</span>`;
 const icon = n => `<svg aria-hidden="true"><use href="#${n}"/></svg>`;
 const all = [...S.menu, ...S.deals], find = id => all.find(x => x.id === id);

@@ -83,7 +83,7 @@ async function start() {
   addEventListener("click", e => { if (cur?.id !== "sig" && !e.target.closest("a,button,input,textarea,label,dialog,summary") && Math.hypot(e.clientX - now.x, e.clientY - now.y) < now.s * 1.9) rebuild(); });
   let aside = 0, dodge = 0, look = 0;
   const hero = $(".hero"), sigs = $(".sig");
-  const rectOf = s => { if (s === dock) { const h = phone ? 96 : 150, bar = phone && !$("#mobar").hidden ? 66 : 0; return { x: W - h * .36 - (phone ? 6 : 16) - aside, y: Hh - h * .56 - 12 - bar, s: h / 4.3 }; } const r = s.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.height, r.width * 1.9) / (s.id === "sig" ? (phone ? 5 : 6.1) : 4.5), top: r.top, h: r.height }; };
+  const rectOf = s => { if (s === dock) { const h = phone ? 96 : 150, bar = phone && !$("#mobar").hidden ? 66 : 0; return { x: W - h * .36 - (phone ? 6 : 16) - aside, y: Hh - h * .56 - 12 - bar, s: h / 4.3 }; } const r = s.el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * (s.id === "sig" && !phone ? .535 : .5), s: Math.min(r.height, r.width * 1.9) / (s.id === "sig" ? (phone ? 5 : 6.7) : 4.5), top: r.top, h: r.height }; };
   const choose = () => { const sr = sigs.getBoundingClientRect(); if (hero.getBoundingClientRect().bottom > Hh * .35) return null; if (sr.bottom > Hh * .45) return spots.find(s => s.id === "sig"); let best = dock, bd = .46; for (const s of spots) { if (s.id === "sig" || !s.el.offsetParent) continue; const r = rectOf(s), d = Math.abs(r.y - Hh * .5) / Hh - (s === cur ? .07 : 0); if (d < bd) { bd = d; best = s; } } return best; };
 
   let last = performance.now(), slow = 0, shown = false;
