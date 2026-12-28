@@ -8,10 +8,10 @@ document.documentElement.classList.add("live");
 /* 1. embers drifting over the whole page */
 const sky = document.createElement("canvas"); sky.className = "sky"; sky.setAttribute("aria-hidden", "true"); document.body.append(sky);
 const sx = sky.getContext("2d"); let W, H; const fit = () => { W = sky.width = Math.round(innerWidth / 2); H = sky.height = Math.round(innerHeight / 2); }; fit(); addEventListener("resize", fit);
-const em = Array.from({ length: phone ? 16 : 34 }, () => ({ x: Math.random(), y: Math.random(), k: Math.random() }));
+const em = Array.from({ length: phone ? 10 : 20 }, () => ({ x: Math.random(), y: Math.random(), k: Math.random() }));
 let lag = 0, past = false; ScrollTrigger.create({ trigger: "#menu", start: "top 80%", onToggle: s => { past = s.isActive || s.progress === 1; }, end: "max" });
 gsap.ticker.add((t, dt) => {
-  lag += dt; if (lag < 32) return; const d = Math.min(lag, 60) / 1000, v = window.lenis ? window.lenis.velocity : 0; lag = 0;
+  lag += dt; if (lag < 40) return; const d = Math.min(lag, 60) / 1000, v = window.lenis ? window.lenis.velocity : 0; lag = 0;
   sky.style.opacity = past ? 1 : 0; if (!past) return; sx.clearRect(0, 0, W, H); sx.fillStyle = "#ff9a3d";
   for (const p of em) { p.y -= d * (.05 + p.k * .09) + v * .0004 * (.4 + p.k); if (p.y < -.03) { p.y = 1.03; p.x = Math.random(); } if (p.y > 1.04) p.y = -.02; const r = .8 + p.k * 1.6; sx.globalAlpha = .25 + .45 * Math.abs(Math.sin(t * (1 + p.k * 2) + p.k * 40)); sx.fillRect(W * p.x + Math.sin(t * .7 + p.k * 30) * 14, H * p.y, r, r * 1.5); }
 });
@@ -36,6 +36,11 @@ steam(); document.addEventListener("menu:drawn", steam);
 $$(".deal figure,.about,.why figure").forEach(e => { e.insertAdjacentHTML("beforeend", '<span class="steam wide" aria-hidden="true"><i></i><i></i><i></i></span>'); seen.observe(e); });
 ScrollTrigger.batch(".dish", { start: "top 90%", once: true, onEnter: a => gsap.from(a.map(d => d.querySelector(".pic")), { clipPath: "inset(100% 0% 0% 0% round 18px)", duration: 1, stagger: .09, ease: "expo.out", clearProps: "clipPath" }) });
 if (mouse) document.addEventListener("pointermove", e => { const p = e.target.closest?.(".pic"); if (!p) return; const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; gsap.to(p, { rotateY: x * 9, rotateX: y * -9, transformPerspective: 900, duration: .5, ease: "power3.out" }); if (!p.dataset.t) { p.dataset.t = 1; p.addEventListener("pointerleave", () => gsap.to(p, { rotateX: 0, rotateY: 0, duration: .7, ease: "power3.out" })); } }, { passive: true });
+
+/* the edge of a card lights up under the pointer */
+if (mouse) document.addEventListener("pointermove", e => { const c = e.target.closest?.(".dish,.contact dl div,.panel"); if (!c) return; const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }, { passive: true });
+
+seen2(); function seen2() { new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("seen", e.isIntersecting))).observe($(".order")); }
 
 /* 5. combos: the camera keeps pushing in */
 $$(".deal img").forEach((e, i) => gsap.fromTo(e, { scale: 1.02, xPercent: i % 2 ? 1 : -1 }, { scale: 1.12, xPercent: i % 2 ? -1.5 : 1.5, duration: 9, ease: "sine.inOut", yoyo: true, repeat: -1, scrollTrigger: { trigger: e, start: "top bottom", end: "bottom top", toggleActions: "play pause resume pause" } }));

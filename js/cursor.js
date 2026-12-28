@@ -3,7 +3,7 @@
 if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
 const fine = matchMedia("(hover:hover) and (pointer:fine)").matches, root = document.documentElement;
 const cv = document.createElement("canvas"); cv.id = "curc"; cv.setAttribute("aria-hidden", "true"); document.body.append(cv); const c = cv.getContext("2d");
-let W, H; const d = Math.min(devicePixelRatio || 1, 1.5), fit = () => { W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; }; fit(); addEventListener("resize", fit);
+let W, H; const d = 1, fit = () => { W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; }; fit(); addEventListener("resize", fit);
 const N = 20, tail = Array.from({ length: N }, () => ({ x: -99, y: -99 })), sparks = []; let x = -99, y = -99, on = false, run = false, idle = 0, ring;
 const burst = (n, px, py, p = 1) => { for (let i = 0; i < n && sparks.length < 160; i++) { const a = Math.random() * 6.283, v = (40 + Math.random() * 190) * p; sparks.push({ x: px, y: py, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60 * p, l: 1, k: .8 + Math.random() * 1.6, r: 1 + Math.random() * 2.2 }); } wake(); };
 if (fine) {
