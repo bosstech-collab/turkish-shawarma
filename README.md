@@ -25,9 +25,12 @@ WhatsApp number daalte hi "Send on WhatsApp" button chalu ho jata hai.
 - `index.html` page ka structure
 - `css/styles.css` rang, fonts, layout (brand colours sab se upar)
 - `js/shop.js` menu aur ordering, `js/motion.js` animations (GSAP, ScrollTrigger, Lenis)
-- `film/` front ka scroll wala camera shot (d = desktop, p = phone)
-- `js/live3d.js` zinda 3D shawarma (Three.js), `js/cursor.js` sauce wala cursor. Shawarma jahan rukna chahiye wahan `data-spot` lagta hai
-- `img/shawarma.bin` 3D model
+- `img/hero-loop.bin` aur `img/hero-loop-phone.bin` pehli screen ki video (asal mein MP4 hain, sirf naam .bin hai)
+- `film/` scroll wala camera shot (g = desktop, h = phone)
+- `js/live3d.js` har jagah saath chalne wala 3D shawarma (Blender ke frames), `js/cursor.js` sauce wala cursor. Shawarma jahan rukna chahiye wahan `data-spot` lagta hai
+- `seq/t*.webp` (chakkar) aur `seq/b*.webp` (banna) travelling shawarma ke frames
+- `css/theme.css` rang aur main page ka style. Teen sauce ke rang file ke shuru mein hain
+- `js/sauce.js` main page par sauce chunna, `img/ring/` sauce ke ring aur urte tukre
 - `js/live.js` har section ki live animation (bhaap, chingariyan, chalti patti)
 - `seq/` ghoomte spit aur wrap ke 3D frames
 
