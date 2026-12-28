@@ -32,7 +32,7 @@ function sequence(cv, name, n, loop, every = phone ? 2 : 1, cover) {
 /* The film keeps every frame as a small compressed file and unpacks, off the main thread,
    only the ones around the playhead. Scrolling never waits for a picture to decode. */
 function filmstrip(cv, name, n, v) {
-  const c = cv.getContext("2d", { alpha: false }), blob = Array(n), bm = new Map(), busy = new Set(), keep = i => i % 9 === 0 || i === n - 1; let want = 0, last = -1, redo = null;
+  const c = cv.getContext("2d"), blob = Array(n), bm = new Map(), busy = new Set(), keep = i => i % 9 === 0 || i === n - 1; let want = 0, last = -1, redo = null;
   const near = () => { let b = -1, d = 1e9; for (const k of bm.keys()) { const e = Math.abs(k - want); if (e < d) { d = e; b = k; } } return b; };
   const unpack = window.createImageBitmap ? b => createImageBitmap(b) : b => new Promise((r, j) => { const g = new Image(); g.onload = () => r(g); g.onerror = j; g.src = URL.createObjectURL(b); });
   function pump() {
@@ -48,18 +48,21 @@ function filmstrip(cv, name, n, v) {
       let done = 0, at = 0; const one = async () => { while (at < order.length) { const i = order[at++]; try { const r = await fetch(`${name}${String(i).padStart(3, "0")}.webp?v=${v}`); if (r.ok) blob[i] = await r.blob(); } catch {} pump(); done++; if (tick && done <= head) tick(done / head); if (first && done >= head) { first(); first = null; } } };
       await Promise.all([one(), one(), one(), one(), one()]);
     },
-    draw(f) {
-      want = Math.max(0, Math.min(n - 1, Math.round(f))); pump(); const k = near(); if (k < 0) return false; if (k === last) return true; last = k;
+    draw(f, hole = 0) {
+      want = Math.max(0, Math.min(n - 1, Math.round(f))); pump(); const k = near(); if (k < 0) return false; if (k + hole * 1e3 === last) return true; last = k + hole * 1e3;
       const g = bm.get(k), gw = g.width, gh = g.height, s = Math.max(cv.width / gw, cv.height / gh), w = gw * s, h = gh * s, p = f / n, foc = port ? .5 : .5 + .5 * Math.max(0, Math.min(1, (p - .456) / .456));
       /* on phones the pictures sit under the header, except inside the sauce, which fills the screen */
       const sm = (a, b) => { const t = Math.max(0, Math.min(1, (p - a) / (b - a))); return t * t * (3 - 2 * t); }, dy = port ? .09 * cv.height * sm(.36, .5) : 0;
-      if (dy) { c.fillStyle = "#080403"; c.fillRect(0, 0, cv.width, dy + 1); } c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * foc + dy, w, h); return true;
+      if (dy) { c.fillStyle = "#080403"; c.fillRect(0, 0, cv.width, dy + 1); } c.drawImage(g, (cv.width - w) / 2, (cv.height - h) * foc + dy, w, h);
+      /* the sauce closes in from the edges: a round window is cut out of the picture */
+      if (hole > 0) { const R = hole * Math.max(cv.width, cv.height), x = cv.width / 2, y = cv.height / 2, q = c.createRadialGradient(x, y, R * .985, x, y, R + cv.width * .012); q.addColorStop(0, "#000"); q.addColorStop(1, "#0000"); c.globalCompositeOperation = "destination-out"; c.fillStyle = q; c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = "source-over"; }
+      return true;
     }
   };
 }
 
 /* ---------- hero film: scroll is the playhead */
-const N = port ? 47 : 68, cv = $("#film"), film = filmstrip(cv, port ? "film/h" : "film/g", N, 6), at0 = { f: 0 };
+const N = port ? 47 : 68, cv = $("#film"), film = filmstrip(cv, port ? "film/h" : "film/g", N, 6), at0 = { f: 0, r: .66 };
 const fc = $("#fire"), fx = fc.getContext("2d"); let W, H, heroOn = true;
 const asp = port ? 540 / 960 : 1120 / 630, foot = port ? .605 : .785, xs = port ? [.2, .5, .8] : [.174, .5, .826];
 const size = () => {
@@ -71,7 +74,7 @@ const size = () => {
 };
 size(); addEventListener("resize", size); document.fonts?.ready.then(size);
 let intro, onFilm = false;
-const show = () => { const want = at0.f > .01 && film.draw(at0.f); if (want !== onFilm && want != null) { onFilm = want; cv.style.opacity = want ? 1 : 0; } };
+const show = () => { const want = at0.f > .01 && film.draw(at0.f, at0.r); if (want !== onFilm && want != null) { onFilm = want; cv.style.opacity = want ? 1 : 0; } };
 /* loader: fills with the first frames of the film, never holds the page for long */
 const load = $("#load"), t0 = performance.now(); let entered = false;
 const enter = () => { if (entered) return; entered = true; load.style.setProperty("--p", 100); gsap.timeline({ delay: Math.max(.15, .9 - (performance.now() - t0) / 1000) }).to("#load div,#load p", { y: -26, opacity: 0, duration: .35, ease: "power2.in", stagger: .04 }).add(() => intro.play(), "-=.05").to(load, { clipPath: "inset(0% 0% 100% 0%)", duration: .8, ease: "expo.inOut", onComplete: () => load.remove() }, "<"); };
@@ -95,8 +98,8 @@ intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } }).from("#w
 
 /* flight: the camera dives through the sauce ring, down the golden tunnel, out to three dishes */
 const ft = gsap.timeline({ scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom bottom", scrub: .5 }, defaults: { ease: "none" } });
-ft.to("#herocopy", { autoAlpha: 0, y: 40, duration: .04 }, 0).to("#word", { scale: 1.35, duration: .15, ease: "power1.in" }, 0).to("#orbit,#orbitf", { scale: 2.7, rotate: -14, duration: .15, ease: "power2.in" }, 0).to("#herospot", { scale: 2.1, duration: .15, ease: "power2.in" }, 0).to("#far", { scale: 1.7, duration: .15, ease: "power2.in" }, 0).to("#near", { scale: 3, duration: .15, ease: "power2.in" }, 0)
-  .fromTo(cv, { "--r": 78 }, { "--r": -8, duration: .115 }, .03).to(at0, { f: N - 1, duration: .77, onUpdate: show }, .03);
+ft.to("#herocopy", { autoAlpha: 0, y: 40, duration: .04 }, 0).to("#word", { scale: 1.35, duration: .15, ease: "power1.in" }, 0).to("#orbit,#orbitf", { scale: 1.75, rotate: -14, duration: .15, ease: "power2.in" }, 0).to("#herospot", { scale: 1.6, duration: .15, ease: "power2.in" }, 0).to("#far", { scale: 1.7, duration: .15, ease: "power2.in" }, 0).to("#near", { scale: 1.9, duration: .15, ease: "power2.in" }, 0)
+  .to(at0, { r: 0, duration: .115 }, .03).to(at0, { f: N - 1, duration: .77, onUpdate: show }, .03);
 [[".c1", .15, .23, -40], [".c2", .22, .30, 40], [".c3", .29, .37, -40]].forEach(([e, i, o, x]) => ft.fromTo(e, { autoAlpha: 0, x }, { autoAlpha: 1, x: 0, duration: .03, ease: "power2.out" }, i).to(e, { autoAlpha: 0, duration: .03 }, o));
 ft.fromTo("#pick", { autoAlpha: 0 }, { autoAlpha: 1, duration: .03 }, .77).from(".pick h2", { yPercent: 40, duration: .05, ease: "power2.out" }, .77).from("#trio>div", { y: 36, opacity: 0, stagger: .015, duration: .05, ease: "power2.out" }, .79).to({}, { duration: .1 }, .90);
 
