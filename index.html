@@ -5,10 +5,10 @@
 <title>Turkish Shawarma</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Turkish Shawarma: meat carved from the turning spit, wraps, plates, boxes and combos. See the menu and build your order online.">
-<meta name="theme-color" content="#ff5a17">
+<meta name="theme-color" content="#110906">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/gasoek-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/marcellus-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/theme.css">
 </head>
@@ -52,20 +52,19 @@
 <section class="hero" id="home">
   <div class="hero-in">
     <div class="world" id="world" aria-hidden="true"></div>
-    <h1 class="word" id="word"><span>Turkish</span> <span>Shawarma</span></h1>
     <div class="orbit" id="orbit" aria-hidden="true"><img class="rg rgb" src="img/ring/garlic-b.webp" width="2200" height="1240" alt=""></div>
     <div class="bits far" id="far" aria-hidden="true"></div>
-    <div class="herospot" id="herospot" data-spot="hero"><img id="herowrap" src="seq/t000.webp" width="519" height="1044" alt="A shawarma wrap in black branded paper, packed with carved meat, leaves and onion, with sauce swirling around it" fetchpriority="high"></div>
+    <div class="herospot" id="herospot" data-spot="hero"><img id="herowrap" src="seq/r000.webp" width="450" height="905" alt="A shawarma wrap in black branded paper, packed with carved meat, leaves and onion, with sauce swirling around it" fetchpriority="high"></div>
     <div class="orbit front" id="orbitf" aria-hidden="true"><img class="rg rgf" src="img/ring/garlic-f.webp" width="2200" height="1240" alt=""></div>
     <div class="bits near" id="near" aria-hidden="true"></div>
     <canvas id="film" aria-hidden="true"></canvas>
-    <canvas class="fire" id="fire" aria-hidden="true"></canvas>
     <div class="hero-copy" id="herocopy">
       <div class="say">
+        <h1><span>Turkish </span><span>Shawarma</span></h1>
         <p class="lead">Meat browned beside the flame, shaved thin and rolled into warm bread.</p>
         <div class="acts"><a class="btn" href="#order">Order now</a><a class="btn ghost" href="#menu">See the menu</a></div>
       </div>
-      <div class="dipper" id="dipper" role="group" aria-label="Pick your sauce"><p>Pick your sauce</p><div>
+      <div class="dipper" id="dipper" role="group" aria-label="Pick your sauce"><p>Your sauce</p><div>
         <button data-sauce="garlic" aria-pressed="true"><i></i>Garlic</button><button data-sauce="chilli" aria-pressed="false"><i></i>Chilli</button><button data-sauce="tahini" aria-pressed="false"><i></i>Tahini</button></div></div>
     </div>
     <p class="call c1">Golden fries</p><p class="call c2">Garlic sauce</p><p class="call c3">Spit-carved meat</p>
@@ -75,7 +74,6 @@
 
 <!-- 4. SIGNATURE -->
 <section class="sig" id="signature" aria-label="Signature Turkish shawarma">
-  <svg class="drip coal" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg>
   <div class="sig-in">
     <div class="glow" aria-hidden="true"></div>
     <div class="buildbox" data-spot="sig"><img id="buildimg" src="img/signature.webp" width="800" height="1000" loading="lazy" alt="A finished shawarma wrap in branded black paper, packed with carved meat, leaves, tomato and onion"></div>
@@ -104,7 +102,6 @@
   <div class="grid" id="grid"></div>
 </section>
 
-<div class="dripbox"><svg class="drip bread" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg></div>
 <!-- 5. DEALS -->
 <section class="deals" id="deals">
   <div class="wrap head beside"><div><h2>Combos for one, two or the whole table</h2><p class="draft">Sample combos. Offers and prices are confirmed by the restaurant.</p></div><div class="spot " data-spot="deals" aria-hidden="true"></div></div>
@@ -124,7 +121,7 @@
 
 <!-- 6. GALLERY -->
 <section class="gallery" id="gallery">
-  <div class="wrap head row"><h2>Look closer</h2><div class="spot galspot" data-spot="gallery" aria-hidden="true"></div><div class="arrows"><button id="gprev" aria-label="Previous photos"><svg><use href="#left"/></svg></button><button id="gnext" aria-label="Next photos"><svg><use href="#right"/></svg></button></div></div>
+  <div class="wrap head row"><h2>Look closer</h2><div class="arrows"><button id="gprev" aria-label="Previous photos"><svg><use href="#left"/></svg></button><button id="gnext" aria-label="Next photos"><svg><use href="#right"/></svg></button></div></div>
   <div class="strip" id="strip" tabindex="0" aria-label="Food gallery, scroll sideways"></div>
 </section>
 
@@ -146,18 +143,17 @@
 
 <!-- 8. STORY -->
 <section class="story" id="story">
-  <div class="stage"><div class="spit" id="spit"><img src="seq/spit000.webp" width="760" height="1000" loading="lazy" alt="Shawarma meat stacked on a vertical spit, browned and topped with tomato and peppers" draggable="false"><canvas id="spitc" width="760" height="1000" aria-hidden="true"></canvas></div><p class="hint" id="hint">Drag the spit to turn it</p></div>
+  <div class="stage"><div class="spit" id="spit"><img src="seq/s000.webp" width="760" height="1000" loading="lazy" alt="Shawarma meat stacked on a vertical spit, browned and topped with tomato and peppers" draggable="false"><canvas id="spitc" width="608" height="800" aria-hidden="true"></canvas></div><p class="hint" id="hint">Drag the spit to turn it</p></div>
   <div class="story-t">
     <h2>It is all in the turning</h2>
     <p>The name tells you how it is cooked. Shawarma comes from the Turkish word <i lang="tr">çevirme</i>, which means turning. Döner, its close relative, comes from <i lang="tr">dönmek</i>, to turn.</p>
-    <div id="ownstory"></div><div class="spot storyspot" data-spot="story" aria-hidden="true"></div>
+    <div id="ownstory"></div>
   </div>
 </section>
 
-<div class="dripbox"><svg class="drip rust" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg></div>
 <!-- 9. LOCATION -->
 <section class="loc wrap" id="location">
-  <div class="map" aria-hidden="true"><svg viewBox="0 0 640 520" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#3a2214" stroke-width="9"><path d="M-20 130 220 90 400 150 670 70M-20 330 180 300 330 350 670 270M-20 470 300 440 670 490M120-20 160 540M300-20 270 200 340 540M480-20 520 540"/></g><g fill="none" stroke="#5c3216" stroke-width="20"><path d="M-20 230 260 215 420 250 670 180M400-20 420 250 380 540"/></g><g fill="none" stroke="#24150d" stroke-width="4"><path d="M40-20 60 540M210-20 215 540M590-20 600 540M-20 40 670 10M-20 400 670 380"/></g></svg><div class="spot mapspot" data-spot="map" aria-hidden="true"></div><span class="pin"><svg><use href="#mark"/></svg></span></div>
+  <div class="map" aria-hidden="true"><svg viewBox="0 0 640 520" preserveAspectRatio="xMidYMid slice"><g fill="none" stroke="#3a2214" stroke-width="9"><path d="M-20 130 220 90 400 150 670 70M-20 330 180 300 330 350 670 270M-20 470 300 440 670 490M120-20 160 540M300-20 270 200 340 540M480-20 520 540"/></g><g fill="none" stroke="#5c3216" stroke-width="20"><path d="M-20 230 260 215 420 250 670 180M400-20 420 250 380 540"/></g><g fill="none" stroke="#24150d" stroke-width="4"><path d="M40-20 60 540M210-20 215 540M590-20 600 540M-20 40 670 10M-20 400 670 380"/></g></svg><span class="pin"><svg><use href="#mark"/></svg></span></div>
   <div class="loc-t">
     <h2>Find the fire</h2>
     <p class="addr" id="addr"></p>
@@ -195,7 +191,6 @@
   </div>
 </section>
 
-<div class="dripbox"><svg class="drip ember" viewBox="0 0 1440 170" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H1440V34c-30 0-34 26-58 26s-26-22-54-22-30 78-62 78-28-74-60-74-34 22-60 22-30-34-62-34-26 118-60 118-28-112-62-112-36 34-64 34-30-30-60-30-26 58-56 58-30-60-62-60-34 20-60 20-30-26-58-26-28 92-60 92-28-88-60-88-34 40-62 40-30-38-58-38-28 20-54 20-32 86-62 86-26-92-58-92-34 24-60 24-30-20-58-20-26 44-54 44S28 34 0 34z"/></svg></div>
 <!-- 13. FAQ -->
 <section class="faq wrap" id="faq">
   <div><h2>Before you ask</h2><div class="spot " data-spot="faq" aria-hidden="true"></div></div>
@@ -227,7 +222,6 @@
 
 <script src="lib/gsap.min.js"></script>
 <script src="lib/ScrollTrigger.min.js"></script>
-<script src="lib/lenis.min.js"></script>
 <script src="js/data.js"></script>
 <script src="js/shop.js"></script>
 <script src="js/sauce.js"></script>
