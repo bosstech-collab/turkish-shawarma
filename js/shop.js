@@ -58,8 +58,8 @@ function refresh() { const w = $("#wa"), s = $("#sum"); if (w) w.href = `https:/
 
 /* ---------- toast and dialogs */
 let tt; function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2200); }
-const open = d => { if (!d.open) { d.showModal(); window.lenis?.stop(); document.documentElement.style.overflow = "hidden"; } };
-$$("dialog").forEach(d => { d.addEventListener("close", () => { window.lenis?.start(); document.documentElement.style.overflow = ""; }); d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); d.setAttribute("data-lenis-prevent", ""); });
+const open = d => { if (!d.open) { d.showModal(); document.documentElement.style.overflow = "hidden"; } };
+$$("dialog").forEach(d => { d.addEventListener("close", () => { document.documentElement.style.overflow = ""; }); d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); }); d.setAttribute("data-lenis-prevent", ""); });
 function item(id) {
   const d = find(id), group = (n, t, a) => `<fieldset class="field"><legend>${t}</legend><div class="chips">${a.map((o, i) => `<label><input type="radio" name="${n}" value="${esc(o)}" ${o === (n === "sauce" && window.sauceNow || a[0]) ? "checked" : ""}><span>${esc(o)}</span></label>`).join("")}</div></fieldset>`;
   $("#itembody").innerHTML = `<button class="ic" data-close aria-label="Close">${icon("x")}</button><form class="it" data-id="${esc(id)}"><img src="img/${esc(d.img)}" alt="${esc(d.name)}" width="900" height="900"><div class="it-t"><h2 id="itemh">${esc(d.name)}</h2><p>${esc(d.desc)}</p><p class="price">${price(d.price)}</p>${d.options ? group("sauce", "Sauce", S.sauces) + group("heat", "Heat", S.heat) : ""}<button class="btn">Add to order</button></div></form>`;
@@ -97,9 +97,9 @@ $("#faqlist").innerHTML = S.faq.map(f => `<details><summary>${esc(f.q)}${icon("p
 $("#year").textContent = new Date().getFullYear();
 
 /* ---------- events */
-const go = h => { const t = $(h); if (!t) return; window.lenis ? window.lenis.scrollTo(t, { duration: 1.4 }) : t.scrollIntoView(); };
+const go = h => { const t = $(h); if (!t) return; t.scrollIntoView(); };
 const burger = $("#burger"), sheet = $("#sheet");
-const nav = on => { sheet.hidden = !on; burger.setAttribute("aria-expanded", on); burger.setAttribute("aria-label", on ? "Close menu" : "Open menu"); on ? window.lenis?.stop() : window.lenis?.start(); document.documentElement.style.overflow = on ? "hidden" : ""; if (on && window.gsap && !matchMedia("(prefers-reduced-motion:reduce)").matches) gsap.from(".sheet nav a", { yPercent: 60, opacity: 0, stagger: .035, duration: .5, ease: "power3.out" }); };
+const nav = on => { sheet.hidden = !on; burger.setAttribute("aria-expanded", on); burger.setAttribute("aria-label", on ? "Close menu" : "Open menu"); on ? window.lenis?.stop() : document.documentElement.style.overflow = on ? "hidden" : ""; if (on && window.gsap && !matchMedia("(prefers-reduced-motion:reduce)").matches) gsap.from(".sheet nav a", { yPercent: 60, opacity: 0, stagger: .035, duration: .5, ease: "power3.out" }); };
 burger.onclick = () => nav(sheet.hidden);
 document.addEventListener("click", e => {
   const t = e.target, q = s => t.closest(s); let m;
